@@ -4,7 +4,53 @@
 
 TaklaToon observes movement, tries informative actions, learns a model of the game's dynamics, and uses that model to plan toward a goal. The first implementation will operate inside small, custom-built 2D games with hidden gravity, surface drag, and jump strength.
 
-> **Project status:** proposal and implementation guide. This README describes what the team will build. It does not claim that the agent, game environments, training scripts, or performance results already exist. The setup smoke test below uses an existing Gymnasium environment; the project commands and repository structure are proposed interfaces.
+> **Project status:** working environment and offline prediction milestone. MotionLab, JumpLab, GapRunner, manual play, recording, replay, and a trainable PyTorch dynamics MLP are implemented. The planner, ensemble, online adaptation, and active-probe comparison remain planned. The guide below describes the full intended system; use the current commands here for implemented functionality.
+
+## Run the current implementation
+
+Use Python 3.11 or later in a virtual environment. From the repository root:
+
+```sh
+python -m pip install -e ".[dev,learning]"
+python run.py check
+python -m pytest -q
+python run.py play
+```
+
+The `learning` extra adds PyTorch. Environment, collection, and replay commands work without it. `play --autoplay` uses the scripted reference controller, not the learned model.
+
+Collect varied trajectories, then fit the first world model:
+
+```sh
+python run.py collect --level gap --policy random --randomize --episodes 24 --max-steps 300 --seed 100 --output runs/world-model-random
+python run.py collect --level gap --policy scripted --randomize --episodes 24 --max-steps 300 --seed 200 --output runs/world-model-scripted
+python run.py train-model runs/world-model-random runs/world-model-scripted --output runs/world-model-v1 --epochs 60
+```
+
+Output paths must be new. Training writes `model.pt`, `split.json`, `config.json`, `history.jsonl`, and `metrics.json`. The split keeps whole episodes and repeated seeds together across input runs. Input and motion-delta normalization use training rows only and are saved in the checkpoint. The loader validates closed recordings and never reads `evaluator.jsonl`.
+
+The MLP takes the 21 public observations and a one-hot action. It predicts changes in x/y/vx/vy, grounded contact, and target hold progress. Goal/platform offsets are updated using predicted motion; platform masks remain fixed and the jump latch follows the chosen action. There is no simulator lookahead or collision projection. Metrics include one-step motion error against persistence (unchanged kinematics), contact/airborne breakdowns, and recorded-action rollouts that never cross episode boundaries. Rollout diagnostics sample at most 256 windows evenly from eligible windows.
+
+Evaluate the saved model on separately collected seeds:
+
+```sh
+python run.py collect --level gap --policy random --randomize --episodes 8 --max-steps 300 --seed 1000 --output runs/world-model-check
+python run.py evaluate-model runs/world-model-v1/model.pt runs/world-model-check --output runs/world-model-v1/fresh-seed-metrics.json
+```
+
+This is a development check within the same physics ranges and layout, **not** a held-out physics/layout benchmark. Evaluation accepts any supplied run; keep final test data out of both training and tuning. The context-free model still averages unknown dynamics, and 15-step rollout stability needs improvement before planning. Measured results and limitations are in [VALIDATION.md](VALIDATION.md).
+
+Load predictions in Python (the checkpoint includes preprocessing):
+
+```python
+import torch
+from taklatoon.models.dynamics import DynamicsModel
+
+model = DynamicsModel.load("runs/world-model-v1/model.pt")
+# observation is the float32 vector returned by env.reset() or env.step().
+with torch.no_grad():
+    prediction = model.predict(torch.as_tensor(observation).unsqueeze(0), torch.tensor([2]))
+```
 
 ## Contents
 
@@ -483,7 +529,7 @@ Report failures alongside successful runs. If no success occurs, record the run 
 
 ## 14. Proposed repository structure
 
-This is the directory structure to create during implementation. These modules are **not supplied by this README**.
+This is the target architecture for the complete system. The current environment uses flat modules under `src/taklatoon/`; `models/` and `training/` now supply the offline prediction pipeline. The remaining directories below are planned.
 
 ```text
 TaklaToon/
@@ -770,10 +816,10 @@ If displaying true gravity for the audience, mark it **evaluator-only** and ensu
 
 ### Completion checklist
 
-- [ ] Working custom Gymnasium environment.
+- [x] Working custom Gymnasium environment.
 - [ ] Reproducible training and test split manifests.
-- [ ] Transition collection pipeline.
-- [ ] Learned dynamics model and saved preprocessing.
+- [x] Transition collection pipeline.
+- [x] Learned dynamics model and saved preprocessing.
 - [ ] Planner that uses learned predictions.
 - [ ] Online adaptation and probe selector.
 - [ ] Random-probe and frozen-model comparisons.
@@ -832,4 +878,4 @@ PETS informs the ensemble-and-planning direction. DreamerV3 is broader backgroun
 - [Stable-Baselines3 installation](https://stable-baselines3.readthedocs.io/en/master/guide/install.html)
 - [Stable-Baselines3 custom environments](https://stable-baselines3.readthedocs.io/en/master/guide/custom_env.html)
 
-Documentation checked while preparing this guide on **19 November 2026**. Confirm compatibility and lock the versions actually used by the team. No project experiments or package installations were performed as part of writing this README.
+The original proposal's references were checked on **19 November 2026**. Implementation and offline prediction checks were added on **24 November 2026**; see [VALIDATION.md](VALIDATION.md) for measured results. Confirm compatibility and record the versions actually used by the team.

@@ -1,5 +1,29 @@
 # Validation of the delivered foundation
 
+## Offline world-model milestone — 24 November 2026
+
+Validated on macOS arm64 with Python 3.11.15 and PyTorch 2.15.0, using one CPU thread for training. The commands at the top of the README reproduce data collection and training; use new output directories for repeated runs. Generated datasets and checkpoints stay under ignored `runs/`.
+
+- The full suite passes 51 tests, including the original 33 environment tests.
+- Added checks cover whole-episode/seed splits, invalid recordings, train-only normalization, static geometry consistency, checkpoint reloads, repeatable training, improvement over persistence on a small MotionLab trajectory, and rollout boundaries.
+- Collected 7,963 transitions over 48 GapRunner episodes: 24 held-action random episodes (seeds 100–123) and 24 scripted episodes (200–223), with randomized physics and a 300-action cap. These are data-collection policies, not learned-controller results.
+- Split seed 42 assigns 6,574 transitions to training and 1,389 to validation. Actual episode assignments and input SHA-256 fingerprints are saved in `split.json`.
+- Trained a 128/128 ReLU MLP for 60 epochs, batch size 256, Adam learning rate 0.001. Selected epoch 59 by validation loss (normalized motion MSE + grounded BCE + hold-progress MSE). Training plus validation diagnostics took about 2.55 seconds on this machine; this excludes collection, imports, and process startup.
+- Fresh-seed check: 1,300 transitions from eight random-policy episodes, seeds 1000–1007. These use the same layout and parameter ranges and are not a final held-out physics benchmark.
+
+Motion MSE averages errors for x, y, vx, and vy in the fixed observation units documented in `OBSERVATIONS.md`. Persistence predicts unchanged kinematics. Fifteen-step errors are measured at the last step of 256 evenly spaced, valid recorded-action windows:
+
+| Data | One-step model | One-step persistence | 15-step model | 15-step persistence |
+|---|---:|---:|---:|---:|
+| Validation | 0.000819 | 0.003528 | 0.124552 | 0.092526 |
+| Fresh seeds | 0.001115 | 0.004851 | 0.282045 | 0.152537 |
+
+One-step error improves by approximately 77% in both checks. Fifteen-step errors are worse than persistence: this model is not yet validated for planning. Contact classification is approximately 99.86% on validation and 99.69% on fresh seeds, but accurate one-step contact labels do not prevent compounding rollout error. Unknown physics, coverage, and contact transitions remain modelling limitations. The next milestone should improve and inspect short rollouts before relying on them in MPC.
+
+The checkpoint carries fitted normalization, architecture, and weights. `metrics.json` records feature errors, contact/airborne breakdowns, rollout errors, counts, configuration, versions, and timing. No active adaptation, ensemble, learned-controller success, or final benchmark claim follows from these checks.
+
+## Original environment validation
+
 The implementation was exercised on Windows with Python 3.13.7. Exact installed versions are in `requirements-tested.txt`.
 
 ## Checks performed

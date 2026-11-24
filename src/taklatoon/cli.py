@@ -238,8 +238,35 @@ def check(args):
     print("Gymnasium API and reference-controller checks passed")
 
 
+def train_model(args):
+    from .training.offline import TrainingConfig, train
+    config = TrainingConfig(seed=args.seed, epochs=args.epochs, batch_size=args.batch_size,
+        hidden_size=args.hidden_size, learning_rate=args.learning_rate,
+        validation_fraction=args.validation_fraction, rollout_horizon=args.rollout_horizon)
+    report = train(args.directories, args.output, config)
+    metrics = report["validation"]
+    print(f"Validation motion MSE: model={metrics['model']['kinematic_mse']:.6g}, "
+          f"persistence={metrics['persistence']['kinematic_mse']:.6g}")
+    print(f"Saved checkpoint, split, config, history and metrics to {args.output.resolve()}")
+
+
+def evaluate_model(args):
+    from .models.dynamics import DynamicsModel
+    from .training.data import load_runs
+    from .training.offline import evaluate
+    data = load_runs(args.directories)
+    metrics = evaluate(DynamicsModel.load(args.checkpoint), data, np.arange(len(data.actions)), args.rollout_horizon)
+    report = {"sources": data.sources, "checkpoint": str(args.checkpoint.resolve()), "metrics": metrics,
+              "scope": "User-supplied runs; caller must ensure these were excluded from training and tuning."}
+    if args.output:
+        with args.output.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, indent=2, allow_nan=False)
+            stream.write("\n")
+    print(json.dumps(report, indent=2, allow_nan=False))
+
+
 def main():
-    parser = argparse.ArgumentParser(prog="taklatoon", description="TaklaToon physics sandbox. No trained AI included.")
+    parser = argparse.ArgumentParser(prog="taklatoon", description="TaklaToon physics sandbox and offline world-model training.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def common(p):
@@ -277,12 +304,33 @@ def main():
     p.set_defaults(func=snapshot)
     p = sub.add_parser("check", help="Check the API and all three reference tasks")
     p.set_defaults(func=check)
+    p = sub.add_parser("train-model", help="Train a delta MLP from recorded runs (requires learning extra)")
+    p.add_argument("directories", nargs="+", type=Path)
+    p.add_argument("--output", required=True, type=Path, help="New directory for all training artifacts")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--epochs", type=int, default=50)
+    p.add_argument("--batch-size", type=int, default=256)
+    p.add_argument("--hidden-size", type=int, default=128)
+    p.add_argument("--learning-rate", type=float, default=.001)
+    p.add_argument("--validation-fraction", type=float, default=.2)
+    p.add_argument("--rollout-horizon", type=int, default=15)
+    p.set_defaults(func=train_model)
+    p = sub.add_parser("evaluate-model", help="Measure a saved model on separate recorded runs")
+    p.add_argument("checkpoint", type=Path)
+    p.add_argument("directories", nargs="+", type=Path)
+    p.add_argument("--rollout-horizon", type=int, default=15)
+    p.add_argument("--output", type=Path)
+    p.set_defaults(func=evaluate_model)
     args = parser.parse_args()
     if getattr(args, "episodes", 1) < 1: parser.error("--episodes must be positive")
     if getattr(args, "frames", 0) < 0 or getattr(args, "advance", 0) < 0:
         parser.error("--frames and --advance cannot be negative")
     try:
         args.func(args)
+    except ModuleNotFoundError as error:
+        if error.name == "torch":
+            parser.error('Model commands require PyTorch. Install with: python -m pip install -e ".[learning]"')
+        raise
     except KeyboardInterrupt:
         print("Stopped by user")
 
