@@ -12,7 +12,7 @@ from .policies import scripted_action
 
 
 def config_from(args):
-    return EnvConfig(level=args.level, preset=args.preset, randomize=args.randomize, max_steps=args.max_steps)
+    return EnvConfig(level=args.level, preset=args.preset, randomize=args.randomize, max_steps=args.max_steps, layout=getattr(args, "layout", "standard"))
 
 
 def collect(args):
@@ -265,12 +265,36 @@ def evaluate_model(args):
     print(json.dumps(report, indent=2, allow_nan=False))
 
 
+def train_ensemble_command(args):
+    from .models.ensemble import train_ensemble
+    from .training.offline import TrainingConfig
+    train_ensemble(args.directories, args.output, TrainingConfig(seed=args.seed, epochs=args.epochs,
+        hidden_size=args.hidden_size, batch_size=args.batch_size), args.members)
+
+
+def agent_command(args):
+    from .evaluation.runner import Budget, evaluate, tasks, run_task
+    from .planning import PlannerConfig
+    budget = Budget(args.budget, args.probes, args.update_interval, args.gradient_steps)
+    planner = PlannerConfig(args.horizon, args.candidates, args.planner)
+    if args.command == "demo":
+        task = {"id": "demo", "level": args.level, "seed": args.seed, "layout": args.layout,
+                "physics": {"gravity": PRESETS[args.preset].gravity, "jump_speed": PRESETS[args.preset].jump_speed,
+                            "ground_drag": PRESETS[args.preset].ground_drag}}
+        result = run_task(args.checkpoint, task, args.method, args.output, budget, planner, not args.headless)
+    else:
+        result = evaluate(args.checkpoint, args.output, tasks(args.levels, args.seeds, args.configurations, args.seed, args.layout),
+                          args.methods, budget, planner)
+    print(json.dumps(result, indent=2))
+
+
 def main():
-    parser = argparse.ArgumentParser(prog="taklatoon", description="TaklaToon physics sandbox and offline world-model training.")
+    parser = argparse.ArgumentParser(prog="taklatoon", description="TaklaToon physics sandbox, world models and adaptive agents.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def common(p):
         p.add_argument("--level", choices=["motion", "jump", "gap"], default="gap")
+        p.add_argument("--layout", choices=["standard", "alternate"], default="standard")
         p.add_argument("--preset", choices=list(PRESETS), default="normal")
         p.add_argument("--seed", type=int, default=42)
         p.add_argument("--max-steps", type=int, default=600)
@@ -321,6 +345,40 @@ def main():
     p.add_argument("--rollout-horizon", type=int, default=15)
     p.add_argument("--output", type=Path)
     p.set_defaults(func=evaluate_model)
+    p = sub.add_parser("train-ensemble", help="Train independent bootstrapped world models")
+    p.add_argument("directories", nargs="+", type=Path)
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--epochs", type=int, default=50)
+    p.add_argument("--hidden-size", type=int, default=128)
+    p.add_argument("--batch-size", type=int, default=256)
+    p.add_argument("--members", type=int, default=5)
+    p.set_defaults(func=train_ensemble_command)
+    methods = ["active", "random", "frozen", "scripted-probe", "analytical"]
+    for command in ("evaluate", "demo"):
+        p = sub.add_parser(command, help="Matched agent evaluation" if command == "evaluate" else "Watch the learned agent")
+        p.add_argument("checkpoint", type=Path)
+        p.add_argument("--output", type=Path, required=True)
+        p.add_argument("--seed", type=int, default=10000)
+        p.add_argument("--layout", choices=["standard", "alternate"], default="standard")
+        p.add_argument("--budget", type=int, default=400)
+        p.add_argument("--probes", type=int, default=60)
+        p.add_argument("--horizon", type=int, default=24)
+        p.add_argument("--candidates", type=int, default=96)
+        p.add_argument("--planner", choices=["shooting", "cem"], default="shooting")
+        p.add_argument("--update-interval", type=int, default=5)
+        p.add_argument("--gradient-steps", type=int, default=2)
+        if command == "evaluate":
+            p.add_argument("--levels", nargs="+", choices=["motion", "jump", "gap"], default=["gap"])
+            p.add_argument("--seeds", type=int, default=3)
+            p.add_argument("--configurations", type=int, default=3)
+            p.add_argument("--methods", nargs="+", choices=methods, default=methods)
+        else:
+            p.add_argument("--level", choices=["motion", "jump", "gap"], default="gap")
+            p.add_argument("--preset", choices=list(PRESETS), default="normal")
+            p.add_argument("--method", choices=methods, default="active")
+            p.add_argument("--headless", action="store_true")
+        p.set_defaults(func=agent_command)
     args = parser.parse_args()
     if getattr(args, "episodes", 1) < 1: parser.error("--episodes must be positive")
     if getattr(args, "frames", 0) < 0 or getattr(args, "advance", 0) < 0:

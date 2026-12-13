@@ -1,0 +1,93 @@
+{
+  "tasks": [
+    {
+      "id": "gap-0-0",
+      "level": "gap",
+      "physics": {
+        "gravity": 780,
+        "jump_speed": 550,
+        "ground_drag": 2.8
+      },
+      "seed": 10000,
+      "layout": "standard"
+    },
+    {
+      "id": "gap-0-1",
+      "level": "gap",
+      "physics": {
+        "gravity": 780,
+        "jump_speed": 550,
+        "ground_drag": 2.8
+      },
+      "seed": 10001,
+      "layout": "standard"
+    },
+    {
+      "id": "gap-1-0",
+      "level": "gap",
+      "physics": {
+        "gravity": 1198,
+        "jump_speed": 567,
+        "ground_drag": 4.1
+      },
+      "seed": 10002,
+      "layout": "standard"
+    },
+    {
+      "id": "gap-1-1",
+      "level": "gap",
+      "physics": {
+        "gravity": 1198,
+        "jump_speed": 567,
+        "ground_drag": 4.1
+      },
+      "seed": 10003,
+      "layout": "standard"
+    },
+    {
+      "id": "gap-2-0",
+      "level": "gap",
+      "physics": {
+        "gravity": 824,
+        "jump_speed": 584,
+        "ground_drag": 3.9
+      },
+      "seed": 10004,
+      "layout": "standard"
+    },
+    {
+      "id": "gap-2-1",
+      "level": "gap",
+      "physics": {
+        "gravity": 824,
+        "jump_speed": 584,
+        "ground_drag": 3.9
+      },
+      "seed": 10005,
+      "layout": "standard"
+    }
+  ],
+  "methods": [
+    "active",
+    "random",
+    "frozen",
+    "scripted-probe",
+    "analytical"
+  ],
+  "budget": {
+    "steps": 300,
+    "probes": 60,
+    "update_interval": 5,
+    "gradient_steps": 2
+  },
+  "planner": {
+    "horizon": 24,
+    "candidates": 64,
+    "method": "shooting",
+    "iterations": 3,
+    "block": 4
+  },
+  "checkpoint": "runs/core-ensemble/ensemble.pt",
+  "checkpoint_sha256": "c4a29ba7d323d4869acaa25d2735990074726244cde1b3c0f2e01aa1c347a46c",
+  "scope": "Explicit held-out physics configurations; fixed existing layouts; no claim of generalization to new layouts."
+}

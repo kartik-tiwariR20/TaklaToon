@@ -35,3 +35,17 @@ LEVELS = {
                  (Platform(0, 440, 150), Platform(650, 1200, 150)), (110, 172), (1090, 150)),
 }
 
+
+
+def get_level(name, layout='standard'):
+    """Public alternate spawn/geometry for an independent layout stress test."""
+    level = LEVELS[name]
+    if layout == 'standard':
+        return level
+    if layout != 'alternate':
+        raise ValueError('Unknown layout')
+    if name == 'motion':
+        return Level(name, level.title, level.instruction, level.platforms, (230, 172), (850, 150))
+    if name == 'jump':
+        return Level(name, level.title, level.instruction, (Platform(0, 530, 150), Platform(650, 1200, 195)), (170, 172), (1040, 195))
+    return Level(name, level.title, level.instruction, (Platform(0, 500, 150), Platform(730, 1200, 150)), (170, 172), (1040, 150))

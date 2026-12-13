@@ -1,0 +1,49 @@
+{
+  "tasks": [
+    {
+      "id": "gap-0-0",
+      "level": "gap",
+      "layout": "alternate",
+      "physics": {
+        "gravity": 780,
+        "jump_speed": 550,
+        "ground_drag": 2.8
+      },
+      "seed": 10000
+    },
+    {
+      "id": "gap-1-0",
+      "level": "gap",
+      "layout": "alternate",
+      "physics": {
+        "gravity": 1198,
+        "jump_speed": 567,
+        "ground_drag": 4.1
+      },
+      "seed": 10001
+    }
+  ],
+  "methods": [
+    "active",
+    "random",
+    "frozen",
+    "scripted-probe",
+    "analytical"
+  ],
+  "budget": {
+    "steps": 300,
+    "probes": 60,
+    "update_interval": 5,
+    "gradient_steps": 2
+  },
+  "planner": {
+    "horizon": 24,
+    "candidates": 64,
+    "method": "shooting",
+    "iterations": 3,
+    "block": 4
+  },
+  "checkpoint": "runs/core-ensemble/ensemble.pt",
+  "checkpoint_sha256": "c4a29ba7d323d4869acaa25d2735990074726244cde1b3c0f2e01aa1c347a46c",
+  "scope": "Explicit held-out physics configurations; layout recorded per task. Alternate layouts are not used by the default training pipeline."
+}

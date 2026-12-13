@@ -34,8 +34,11 @@ class EnvConfig:
     control_hz: int = 30
     physics_hz: int = 120
     physics_override: PhysicsParams | None = None
+    layout: str = "standard"
 
     def __post_init__(self):
+        if self.layout not in {"standard", "alternate"}:
+            raise ValueError("layout must be standard or alternate")
         if self.level not in {"motion", "jump", "gap"}:
             raise ValueError("level must be motion, jump, or gap")
         if self.preset not in PRESETS:

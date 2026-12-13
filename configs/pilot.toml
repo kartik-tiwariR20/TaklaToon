@@ -1,0 +1,32 @@
+# Default CPU-sized reproducible pilot. Training and test seeds are disjoint.
+[collection]
+levels = ["gap", "motion", "jump"]
+gap_episodes = 24
+other_episodes = 12
+random_steps = 300
+
+[training]
+seed = 42
+epochs = 40
+members = 5
+hidden_size = 128
+batch_size = 256
+
+[planner]
+horizon = 24
+candidates = 64
+method = "shooting"
+
+[adaptation]
+steps = 300
+probes = 60
+update_interval = 5
+gradient_steps = 2
+
+[evaluation]
+levels = ["gap"]
+configurations = 3
+seeds = 2
+seed = 10000
+layout = "standard"
+methods = ["active", "random", "frozen", "scripted-probe", "analytical"]

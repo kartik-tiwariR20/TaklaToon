@@ -33,6 +33,10 @@ class Renderer:
         self.record_path = "Recording disabled"
         self.seed = 42
         self.buttons = []
+        self.agent_paths = None
+        self.agent_status = None
+        self.agent_error = None
+        self.agent_disagreement = None
         self.viewport = pygame.Rect(40, 190, 1000, 500)
 
     def font(self, size, bold=False):
@@ -77,14 +81,19 @@ class Renderer:
         self.buttons = []
         self.text("TAKLATOON", 40, 25, 45, bold=True)
         self.text("PHYSICS SANDBOX", 365, 42, 20, "gold", True)
-        self.text("Environment foundation  /  no trained AI yet", 40, 84, 21, "muted")
-        for i, (name, title) in enumerate((("motion", "1  MotionLab"), ("jump", "2  JumpLab"), ("gap", "3  GapRunner"))):
-            self.button(title, pygame.Rect(40 + i * 224, 124, 210, 44), "level:" + name, env.config.level == name)
-        self.button("R  Reset", pygame.Rect(752, 124, 132, 44), "reset")
-        self.button("P  Resume" if self.paused else "P  Pause", pygame.Rect(896, 124, 144, 44), "pause", self.paused)
+        self.text("Learned-model planning / ensemble trajectories" if self.agent_status else "Physics sandbox / manual and reference control", 40, 84, 21, "muted")
+        if self.agent_status:
+            self.text(env.level.title + " / learned-model control", 40, 130, 28, bold=True)
+            self.text("Colored paths: model predictions", 720, 139, 20, "muted")
+        else:
+            for i, (name, title) in enumerate((("motion", "1  MotionLab"), ("jump", "2  JumpLab"), ("gap", "3  GapRunner"))):
+                self.button(title, pygame.Rect(40 + i * 224, 124, 210, 44), "level:" + name, env.config.level == name)
+            self.button("R  Reset", pygame.Rect(752, 124, 132, 44), "reset")
+            self.button("P  Resume" if self.paused else "P  Pause", pygame.Rect(896, 124, 144, 44), "pause", self.paused)
         self.text(self.controller, 1070, 42, 22, "sage", True, 330)
         self.text(f"Seed {self.seed}  /  {env.config.control_hz} Hz control", 1070, 81, 20, "muted")
-        self.button("B  Reference controller", pygame.Rect(1064, 124, 336, 44), "reference", self.controller.startswith("SCRIPTED"))
+        if not self.agent_status:
+            self.button("B  Reference controller", pygame.Rect(1064, 124, 336, 44), "reference", self.controller.startswith("SCRIPTED"))
 
         # The world is drawn in one fixed coordinate system, independent of display FPS.
         self.panel(self.viewport, "sky")
@@ -120,6 +129,12 @@ class Renderer:
             for i, point in enumerate(env.trail[::3]):
                 px, py = self.point(*point)
                 pygame.draw.circle(s, "#B79259", (px, py), 2 if i < len(env.trail[::3])-8 else 3)
+        if self.agent_paths is not None:
+            colors = ("#426C93", "#A46581", "#657B4D", "#7E6DAB", "#B3783E")
+            for i, path in enumerate(self.agent_paths):
+                points = [self.point(*env.body.position)] + [self.point(float(p[0])*WORLD_WIDTH, float(p[1])*WORLD_HEIGHT) for p in path]
+                if len(points)>1:
+                    pygame.draw.lines(s, colors[i%len(colors)], False, points, 2)
         x, y = self.point(*env.body.position)
         # Simple original robot graphics; the Pymunk collider remains a 32x44 box.
         pygame.draw.ellipse(s, "#A98B60", (x-21, self.point(0, env.body.position.y-23)[1]-2, 42, 8))
@@ -139,19 +154,26 @@ class Renderer:
         # Evaluator panel. Numeric observations and Gymnasium info never include these values.
         self.panel(pygame.Rect(1064, 190, 336, 500))
         self.text("PHYSICS LAB", 1084, 209, 26, bold=True)
-        self.text("Evaluator-only display  /  H to hide", 1084, 247, 17, "muted")
+        self.text("Hidden from learner and viewer" if self.agent_status else "Evaluator-only display  /  H to hide", 1084, 247, 17, "muted")
         rows = [("Gravity", env.physics.gravity, "G"), ("Jump speed", env.physics.jump_speed, "J"),
                 ("Ground drag", env.physics.ground_drag, "F")]
         for i, (label, value, key) in enumerate(rows):
             yy = 290 + i*61
             self.text(f"{key}  {label}", 1084, yy, 20, "muted")
             self.text(f"{value:g}" if self.show_physics else "hidden", 1255, yy-3, 26, bold=True)
-        for i, preset in enumerate(("normal", "heavy", "floaty", "slippery")):
-            self.button(f"F{i+1}  {preset.title()}", pygame.Rect(1084+(i%2)*152, 489+(i//2)*46, 144, 38),
-                        "preset:"+preset, env.config.preset == preset and env.config.physics_override is None)
-        self.text("Randomization: " + ("ON" if env.config.randomize else "OFF"), 1084, 591, 20, "sage", True)
-        self.text("T toggles and resets episode", 1084, 622, 18, "muted")
-        self.text("Actual trajectory trail, not AI prediction", 1084, 656, 16, "muted")
+        if not self.agent_status:
+            for i, preset in enumerate(("normal", "heavy", "floaty", "slippery")):
+                self.button(f"F{i+1}  {preset.title()}", pygame.Rect(1084+(i%2)*152, 489+(i//2)*46, 144, 38),
+                            "preset:"+preset, env.config.preset == preset and env.config.physics_override is None)
+        if not self.agent_status:
+            self.text("Randomization: " + ("ON" if env.config.randomize else "OFF"), 1084, 591, 20, "sage", True)
+            self.text("T toggles and resets episode", 1084, 622, 18, "muted")
+        if self.agent_status:
+            self.text(self.agent_status, 1084, 591, 18, "sage", True)
+            self.text(f"Prediction MSE: {self.agent_error:.5g}" if self.agent_error is not None else "Prediction MSE: pending", 1084, 622, 18, "muted")
+            self.text(f"Disagreement: {self.agent_disagreement:.4g}", 1084, 656, 17, "muted")
+        else:
+            self.text("Actual trajectory trail, not AI prediction", 1084, 656, 16, "muted")
 
         self.panel(pygame.Rect(40, 711, 1360, 77), "tan")
         vals = [("X / Y", f"{env.body.position.x:.1f} / {env.body.position.y:.1f}"),
@@ -162,8 +184,12 @@ class Renderer:
             xx = 59+i*225
             self.text(label, xx, 722, 15, "muted", True)
             self.text(value, xx, 747, 21, bold=True, max_width=215)
-        self.text("MOVE  A/D or arrows     JUMP  Space/W/up     R reset     N next seed     1/2/3 labs     F1-F4 presets", 42, 803, 20, "muted")
-        self.text("G gravity   J jump speed   F drag   H hide values   T randomize   C trail   P pause   B reference   Esc exit", 42, 834, 19, "muted")
+        if self.agent_status:
+            self.text("Colored lines: predicted rollouts   /   dotted trail: actual movement   /   Esc exits", 42, 803, 20, "muted")
+            self.text("Each decision executes one real action, then replans and updates from observations.", 42, 834, 19, "muted")
+        else:
+            self.text("MOVE  A/D or arrows     JUMP  Space/W/up     R reset     N next seed     1/2/3 labs     F1-F4 presets", 42, 803, 20, "muted")
+            self.text("G gravity   J jump speed   F drag   H hide values   T randomize   C trail   P pause   B reference   Esc exit", 42, 834, 19, "muted")
         self.text("LOG: "+self.record_path, 42, 871, 15, "muted", max_width=1355)
         self.text(env.level.title+"   /   "+env.level.instruction, 57, 204, 21, bold=True)
         if self.paused or env._done:
@@ -171,7 +197,7 @@ class Renderer:
             self.panel(overlay)
             message = "PAUSED" if self.paused else "GOAL REACHED" if env.last_info.get("success") else "TRY AGAIN"
             self.text(message, 333, 382, 35, "sage" if env.last_info.get("success") else "ink", True)
-            self.text("P to resume" if self.paused else "R to reset   /   change physics to experiment", 333, 440, 20, "muted")
+            self.text("P to resume" if self.paused else "Agent run / Esc to exit" if self.agent_status else "R to reset   /   change physics to experiment", 333, 440, 20, "muted")
         if self.human:
             pygame.event.pump()
             if self.window.get_size() != (WIDTH, HEIGHT):

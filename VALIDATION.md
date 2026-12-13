@@ -1,4 +1,14 @@
-# Validation of the delivered foundation
+# Validation of TaklaToon
+
+## Adaptive controller milestone — 13 December 2026
+
+- 58 automated tests pass (51 original plus 7 new cases); Gymnasium API and scripted feasibility checks pass.
+- Five bootstrapped MLPs trained on 17,211 transitions across all three games. On validation episodes, projected ensemble 15-step MSE was 0.008975 versus 0.111201 for persistence.
+- Learned-model MPC completed all three familiar tasks without probes: MotionLab in 116 actions, JumpLab and GapRunner in 98 each.
+- Evaluated 30 standard-layout matched runs and 10 alternate-layout matched runs with held-out physics; all four neural methods completed every run. Active probing was slower and less safe than random/scripted probing in this pilot.
+- Verified an adaptive-controller episode replay (54 transitions), a CEM-controlled completion and replay (98 transitions), the visual demo loop using SDL dummy mode, and the full configuration-driven pipeline with tiny budgets.
+- See [report](reports/REPORT.md), [data](reports/pilot-results.csv), and [presentation](reports/PRESENTATION.md). The larger full benchmark has not been run; optional extra mechanics are outside the core MVP.
+
 
 ## Offline world-model milestone — 24 November 2026
 

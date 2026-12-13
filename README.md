@@ -4,9 +4,44 @@
 
 TaklaToon observes movement, tries informative actions, learns a model of the game's dynamics, and uses that model to plan toward a goal. The first implementation will operate inside small, custom-built 2D games with hidden gravity, surface drag, and jump strength.
 
-> **Project status:** working environment and offline prediction milestone. MotionLab, JumpLab, GapRunner, manual play, recording, replay, and a trainable PyTorch dynamics MLP are implemented. The planner, ensemble, online adaptation, and active-probe comparison remain planned. The guide below describes the full intended system; use the current commands here for implemented functionality.
+> **Project status:** the core MVP is implemented end to end: three games, recording/replay, offline learning, bootstrapped neural ensemble, random-shooting and categorical CEM planners, online adaptation, active/random/scripted/frozen/analytical comparisons, alternate layouts, and a visual agent demo. The pilot found no advantage for the current active-probe heuristic. See [the measured report](reports/REPORT.md), [presentation](reports/PRESENTATION.md), and [validation](VALIDATION.md). Optional second-stage mechanics and the larger confirmatory benchmark remain future work.
 
-## Run the current implementation
+## Quick start: run the complete project
+
+```sh
+python -m pip install -e ".[dev,learning]"
+python run.py check
+python -m pytest -q
+python scripts/experiment.py --config configs/pilot.toml --output runs/my-pilot
+python run.py demo runs/my-pilot/training/ensemble.pt --output runs/my-demo
+```
+
+The experiment command collects independently seeded trajectories, trains the five-model ensemble, creates a held-out physics task manifest, and evaluates five methods. All outputs go in new directories; no pretrained files are required. On an activated virtual environment, replace `python` with its interpreter if necessary. On macOS with this project's existing `.venv`, use `.venv/bin/python`.
+
+**If you already have the trained checkpoint from the delivered pilot:**
+
+```sh
+python run.py demo runs/core-ensemble/ensemble.pt --output runs/live-demo --method active
+python run.py evaluate runs/core-ensemble/ensemble.pt --output runs/new-comparison --configurations 3 --seeds 2 --budget 300 --probes 60 --candidates 64
+python run.py evaluate runs/core-ensemble/ensemble.pt --output runs/new-layout --layout alternate --configurations 2 --seeds 1 --budget 300 --probes 60 --candidates 64
+python run.py replay runs/new-comparison/gap-0-0/active --episode 0 --headless
+```
+
+Switch planners using `--planner cem`, choose a method with `--method` (demo) or `--methods` (evaluation), and use `--headless` for a nonvisual demo. The full 20-configuration × 5-seed design is available in `configs/full.toml` and can reuse a checkpoint with `scripts/experiment.py --checkpoint ...`; it was not executed for the pilot. Results may vary across software/hardware versions.
+
+### Measured pilot results
+
+| Method | Standard GapRunner, success / mean actions | Alternate layout, success / mean actions |
+|---|---:|---:|
+| Active + online ensemble | 6/6 / 204.2 | 2/2 / 190.0 |
+| Random + online ensemble | 6/6 / 172.0 | 2/2 / 149.5 |
+| Frozen ensemble | 6/6 / 165.8 | 2/2 / 182.0 |
+| Scripted probes + online ensemble | 6/6 / 153.7 | 2/2 / 140.0 |
+| Analytical fitting + MPC | 5/6 / 192.3 | 2/2 / 142.5 |
+
+These means include the entire 300-action budget for failures. Active probing is implemented but not superior in this pilot. The fixed training/test splits and per-run metrics are included in `reports/`.
+
+## Original single-model and environment commands
 
 Use Python 3.11 or later in a virtual environment. From the repository root:
 
@@ -38,7 +73,7 @@ python run.py collect --level gap --policy random --randomize --episodes 8 --max
 python run.py evaluate-model runs/world-model-v1/model.pt runs/world-model-check --output runs/world-model-v1/fresh-seed-metrics.json
 ```
 
-This is a development check within the same physics ranges and layout, **not** a held-out physics/layout benchmark. Evaluation accepts any supplied run; keep final test data out of both training and tuning. The context-free model still averages unknown dynamics, and 15-step rollout stability needs improvement before planning. Measured results and limitations are in [VALIDATION.md](VALIDATION.md).
+This is a development check within the same physics ranges and layout, **not** a held-out physics/layout benchmark. Evaluation accepts any supplied run; keep final test data out of both training and tuning. The original context-free single model averaged unknown dynamics; the later bootstrap ensemble and public geometry projection improve validation rollouts (see the report). Measured results and limitations are in [VALIDATION.md](VALIDATION.md).
 
 Load predictions in Python (the checkpoint includes preprocessing):
 
@@ -69,7 +104,7 @@ with torch.no_grad():
 - [13. Evaluation and baselines](#13-evaluation-and-baselines)
 - [14. Proposed repository structure](#14-proposed-repository-structure)
 - [15. Local setup](#15-local-setup)
-- [16. Proposed configuration and commands](#16-proposed-configuration-and-commands)
+- [16. Configuration and commands](#16-configuration-and-commands)
 - [17. Testing and debugging](#17-testing-and-debugging)
 - [18. Team workflow](#18-team-workflow)
 - [19. Demo and deliverables](#19-demo-and-deliverables)
@@ -430,7 +465,7 @@ After the initial probe budget, reduce the uncertainty bonus and emphasize task 
 
 ## 11. Training and adaptation loop
 
-The following is **conceptual pseudocode**, not an implemented API:
+The following summarizes the implemented offline and online loops:
 
 ```text
 OFFLINE DEVELOPMENT
@@ -529,59 +564,25 @@ Report failures alongside successful runs. If no success occurs, record the run 
 
 ## 14. Proposed repository structure
 
-This is the target architecture for the complete system. The current environment uses flat modules under `src/taklatoon/`; `models/` and `training/` now supply the offline prediction pipeline. The remaining directories below are planned.
+The implementation keeps the existing flat environment modules and groups learning, planning and evaluation into packages. The current core layout is:
 
 ```text
 TaklaToon/
-├── README.md
-├── pyproject.toml
-├── requirements-lock.txt
-├── .gitignore
-├── configs/
-│   ├── environment.yaml
-│   ├── training.yaml
-│   └── evaluation.yaml
-├── src/
-│   └── taklatoon/
-│       ├── __init__.py
-│       ├── envs/
-│       │   ├── base.py             # Gymnasium interface
-│       │   ├── physics.py          # Real simulation, hidden parameters
-│       │   ├── observations.py     # Learner-visible features
-│       │   ├── rewards.py
-│       │   └── levels.py
-│       ├── models/
-│       │   ├── dynamics.py
-│       │   ├── ensemble.py
-│       │   └── normalization.py
-│       ├── planning/
-│       │   ├── shooting.py
-│       │   ├── categorical_cem.py
-│       │   └── scoring.py
-│       ├── exploration/
-│       │   └── probes.py
-│       ├── training/
-│       │   ├── buffer.py
-│       │   ├── offline.py
-│       │   └── adaptation.py
-│       ├── evaluation/
-│       │   ├── runner.py
-│       │   ├── baselines.py
-│       │   └── metrics.py
-│       └── demo/
-│           ├── renderer.py
-│           └── replay.py
-├── scripts/
-│   ├── manual_play.py
-│   ├── collect_data.py
-│   ├── train_model.py
-│   ├── evaluate.py
-│   └── run_demo.py
+├── README.md, VALIDATION.md, OBSERVATIONS.md
+├── pyproject.toml, run.py
+├── configs/                     # pilot.toml and full.toml
+├── scripts/experiment.py        # collect, train, evaluate
+├── reports/                     # measured results, figures and presentation
+├── src/taklatoon/
+│   ├── env.py, config.py, levels.py
+│   ├── recording.py, renderer.py, policies.py, cli.py
+│   ├── models/                  # dynamics, normalization, ensemble, analytical
+│   ├── training/                # data, offline training, online adaptation
+│   ├── planning/mpc.py           # shooting, CEM, geometry projection
+│   └── evaluation/             # task runner and rollout diagnostics
 ├── tests/
-├── assets/
-├── data/                         # Generated locally, usually ignored
-├── checkpoints/                  # Generated locally
-└── runs/                         # Configs, metrics, plots, and replays
+├── examples/
+└── runs/                        # generated data, models, manifests and logs
 ```
 
 Keep simulator internals separate from the learner. A clean `observations.py` boundary makes accidental parameter leakage easier to detect.
@@ -653,72 +654,18 @@ Run it with:
 
 This checks imports and a basic environment interaction. It does not validate the future TaklaToon implementation.
 
-## 16. Proposed configuration and commands
+## 16. Configuration and commands
 
-### Example configuration
+The checked-in TOML files configure collection, training, planner, adaptation, and evaluation using a single Python 3.11 standard-library loader. `configs/pilot.toml` reproduces the small experiment; `configs/full.toml` uses the larger proposed budget. These are validated by the corresponding configuration dataclasses.
 
-This is a proposed configuration schema. The loader and its validation must be implemented.
-
-```yaml
-seed: 42
-
-environment:
-  task: gap_runner
-  control_hz: 30
-  physics_hz: 120
-  observation_mode: state
-  action_space: discrete_6
-  reveal_hidden_parameters: false
-
-model:
-  hidden_sizes: [128, 128]
-  ensemble_size: 5
-  learning_rate: 0.001
-  batch_size: 256
-  predict_state_delta: true
-
-planner:
-  method: random_shooting
-  horizon: 15
-  candidates: 128
-
-adaptation:
-  total_control_steps: 1000
-  probe_control_steps: 200
-  update_interval: 5
-  gradient_steps_per_update: 5
-
-evaluation:
-  split: held_out
-  configurations: 20
-  seeds_per_configuration: 5
-  reset_model_between_runs: true
+```sh
+python scripts/experiment.py --config configs/pilot.toml --output runs/reproduced-pilot
+python scripts/experiment.py --config configs/full.toml --checkpoint runs/reproduced-pilot/training/ensemble.pt --output runs/full-benchmark
+python run.py train-ensemble runs/world-model-random runs/world-model-scripted --output runs/ensemble-new --epochs 40 --members 5
+python run.py demo runs/ensemble-new/ensemble.pt --output runs/demo-new --planner cem
 ```
 
-Online update frequency and step counts are starting proposals. Benchmark quality and latency before locking them.
-
-### Target CLI
-
-**The commands below will work only after the corresponding scripts are implemented.** They describe the interface the team should aim to build, not commands available in the current deliverable.
-
-```powershell
-# 1. Inspect the game manually
-python scripts/manual_play.py --config configs/environment.yaml
-
-# 2. Generate training transitions
-python scripts/collect_data.py --config configs/training.yaml
-
-# 3. Fit the world model or ensemble
-python scripts/train_model.py --config configs/training.yaml
-
-# 4. Run fair comparisons
-python scripts/evaluate.py --config configs/evaluation.yaml
-
-# 5. Display the agent and its predictions
-python scripts/run_demo.py --config configs/evaluation.yaml
-```
-
-Use the activated virtual environment, or replace `python` with the explicit virtual-environment interpreter. Implement one shared config parser rather than allowing each script to interpret settings differently.
+Each evaluation writes its task definitions, checkpoint hash, configuration, per-method result JSON and summary, and complete prediction and transition logs. The frozen and random methods use identical random probe schedules. Active probe planning uses additional compute and that cost is logged. Alternate maps are visible through the same observation geometry. No model receives evaluator-only coefficients.
 
 ## 17. Testing and debugging
 
@@ -817,16 +764,16 @@ If displaying true gravity for the audience, mark it **evaluator-only** and ensu
 ### Completion checklist
 
 - [x] Working custom Gymnasium environment.
-- [ ] Reproducible training and test split manifests.
+- [x] Reproducible training and test split manifests.
 - [x] Transition collection pipeline.
 - [x] Learned dynamics model and saved preprocessing.
-- [ ] Planner that uses learned predictions.
-- [ ] Online adaptation and probe selector.
-- [ ] Random-probe and frozen-model comparisons.
-- [ ] Measured results with seeds, budgets, and compute recorded.
-- [ ] Replay or video demonstration.
-- [ ] Installation guide and documented limitations.
-- [ ] Final report and presentation based on actual findings.
+- [x] Planner that uses learned predictions.
+- [x] Online adaptation and probe selector.
+- [x] Random-probe and frozen-model comparisons.
+- [x] Measured pilot results with seeds, budgets, and compute recorded.
+- [x] Replay and interactive demonstration.
+- [x] Installation guide and documented limitations.
+- [x] [Report](reports/REPORT.md) and [presentation](reports/PRESENTATION.md) based on actual pilot findings.
 
 ## 20. Risks, applications, and extensions
 

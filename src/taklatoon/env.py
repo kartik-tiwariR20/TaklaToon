@@ -6,7 +6,7 @@ import gymnasium as gym
 import numpy as np
 import pymunk
 from .config import EnvConfig, PRESETS, PhysicsParams
-from .levels import (LEVELS, WORLD_WIDTH, WORLD_HEIGHT, PLAYER_WIDTH, PLAYER_HEIGHT,
+from .levels import (get_level, WORLD_WIDTH, WORLD_HEIGHT, PLAYER_WIDTH, PLAYER_HEIGHT,
                      MAX_SPEED, ACCELERATION, VELOCITY_SCALE)
 
 
@@ -58,11 +58,11 @@ class TaklaToonEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         if options:
-            allowed = {"level", "preset", "randomize", "physics_override"}
+            allowed = {"level", "preset", "randomize", "physics_override", "layout"}
             if set(options) - allowed:
                 raise ValueError(f"Unknown reset options: {set(options) - allowed}")
             self.config = replace(self.config, **options)
-        self.level = LEVELS[self.config.level]
+        self.level = get_level(self.config.level, self.config.layout)
         p = self.config.physics_override or PRESETS[self.config.preset]
         if self.config.randomize and self.config.physics_override is None:
             p = PhysicsParams(gravity=p.gravity * float(self.np_random.uniform(.85, 1.15)),

@@ -1,0 +1,812 @@
+{
+  "schema_version": "taklatoon.split.v1",
+  "seed": 42,
+  "validation_fraction": 0.2,
+  "sources": [
+    {
+      "directory": "runs/world-model-random",
+      "sha256": "1df91a39ad865f2c8df8859666dbd944d037afec6b4dbeb96fd29be2f822d379",
+      "episodes_sha256": "eafbd8e2d05cb455a57e8e1721a32f9882f666d646e2b68abc1a8a210bd310c0"
+    },
+    {
+      "directory": "runs/world-model-scripted",
+      "sha256": "7d4e0286be60037e670075c4e792f56232f0d41345b7f5d3542efffde521f822",
+      "episodes_sha256": "b8c00d18098241ad7ca6ad18218f44db3a4577dc79cab46bdc4f9e1a5aaa2418"
+    },
+    {
+      "directory": "runs/core-jump-scripted",
+      "sha256": "883b0ab327ecaf8af4feca6fbc77ca41526e38d6f3fe3f6ee7d48ac30b659a07",
+      "episodes_sha256": "6e2e2ff250da6c086bffc9dd8d411d988fcc27a7706315b2f3bec7d2d5b6ea11"
+    },
+    {
+      "directory": "runs/core-motion-scripted",
+      "sha256": "3f42cb7c5d9d1a8eba71754d3d3032d0af5a16b0ef101b9c4de4a0f8fefafabe",
+      "episodes_sha256": "182258edd021e8f1162bc590a3d1136e16dc7bbc141b4dbb38d3f7179bfab8fe"
+    },
+    {
+      "directory": "runs/core-jump-random",
+      "sha256": "646950107debf0d63244bde84c60d7d78e2671866732714198323ce686759046",
+      "episodes_sha256": "916bbcd0c98249973b8646e48c8a597ccc09f70be8e21d4b29bbf606c39a447c"
+    },
+    {
+      "directory": "runs/core-motion-random",
+      "sha256": "28e2c02ff4b76098629490543b42833c62ba7c8c15b9bdb0e9e923872d3d5b39",
+      "episodes_sha256": "4d91af91d01ec4e057400dde156706bd19a804705ee6870b80677badb1de0418"
+    }
+  ],
+  "episodes": [
+    {
+      "id": 0,
+      "source": 0,
+      "episode_id": 0,
+      "seed": 100,
+      "transitions": 300
+    },
+    {
+      "id": 1,
+      "source": 0,
+      "episode_id": 1,
+      "seed": 101,
+      "transitions": 86
+    },
+    {
+      "id": 2,
+      "source": 0,
+      "episode_id": 2,
+      "seed": 102,
+      "transitions": 300
+    },
+    {
+      "id": 3,
+      "source": 0,
+      "episode_id": 3,
+      "seed": 103,
+      "transitions": 128
+    },
+    {
+      "id": 4,
+      "source": 0,
+      "episode_id": 4,
+      "seed": 104,
+      "transitions": 300
+    },
+    {
+      "id": 5,
+      "source": 0,
+      "episode_id": 5,
+      "seed": 105,
+      "transitions": 300
+    },
+    {
+      "id": 6,
+      "source": 0,
+      "episode_id": 6,
+      "seed": 106,
+      "transitions": 171
+    },
+    {
+      "id": 7,
+      "source": 0,
+      "episode_id": 7,
+      "seed": 107,
+      "transitions": 236
+    },
+    {
+      "id": 8,
+      "source": 0,
+      "episode_id": 8,
+      "seed": 108,
+      "transitions": 95
+    },
+    {
+      "id": 9,
+      "source": 0,
+      "episode_id": 9,
+      "seed": 109,
+      "transitions": 300
+    },
+    {
+      "id": 10,
+      "source": 0,
+      "episode_id": 10,
+      "seed": 110,
+      "transitions": 273
+    },
+    {
+      "id": 11,
+      "source": 0,
+      "episode_id": 11,
+      "seed": 111,
+      "transitions": 300
+    },
+    {
+      "id": 12,
+      "source": 0,
+      "episode_id": 12,
+      "seed": 112,
+      "transitions": 300
+    },
+    {
+      "id": 13,
+      "source": 0,
+      "episode_id": 13,
+      "seed": 113,
+      "transitions": 300
+    },
+    {
+      "id": 14,
+      "source": 0,
+      "episode_id": 14,
+      "seed": 114,
+      "transitions": 98
+    },
+    {
+      "id": 15,
+      "source": 0,
+      "episode_id": 15,
+      "seed": 115,
+      "transitions": 145
+    },
+    {
+      "id": 16,
+      "source": 0,
+      "episode_id": 16,
+      "seed": 116,
+      "transitions": 93
+    },
+    {
+      "id": 17,
+      "source": 0,
+      "episode_id": 17,
+      "seed": 117,
+      "transitions": 194
+    },
+    {
+      "id": 18,
+      "source": 0,
+      "episode_id": 18,
+      "seed": 118,
+      "transitions": 300
+    },
+    {
+      "id": 19,
+      "source": 0,
+      "episode_id": 19,
+      "seed": 119,
+      "transitions": 300
+    },
+    {
+      "id": 20,
+      "source": 0,
+      "episode_id": 20,
+      "seed": 120,
+      "transitions": 300
+    },
+    {
+      "id": 21,
+      "source": 0,
+      "episode_id": 21,
+      "seed": 121,
+      "transitions": 300
+    },
+    {
+      "id": 22,
+      "source": 0,
+      "episode_id": 22,
+      "seed": 122,
+      "transitions": 177
+    },
+    {
+      "id": 23,
+      "source": 0,
+      "episode_id": 23,
+      "seed": 123,
+      "transitions": 300
+    },
+    {
+      "id": 24,
+      "source": 1,
+      "episode_id": 0,
+      "seed": 200,
+      "transitions": 98
+    },
+    {
+      "id": 25,
+      "source": 1,
+      "episode_id": 1,
+      "seed": 201,
+      "transitions": 98
+    },
+    {
+      "id": 26,
+      "source": 1,
+      "episode_id": 2,
+      "seed": 202,
+      "transitions": 99
+    },
+    {
+      "id": 27,
+      "source": 1,
+      "episode_id": 3,
+      "seed": 203,
+      "transitions": 98
+    },
+    {
+      "id": 28,
+      "source": 1,
+      "episode_id": 4,
+      "seed": 204,
+      "transitions": 98
+    },
+    {
+      "id": 29,
+      "source": 1,
+      "episode_id": 5,
+      "seed": 205,
+      "transitions": 99
+    },
+    {
+      "id": 30,
+      "source": 1,
+      "episode_id": 6,
+      "seed": 206,
+      "transitions": 101
+    },
+    {
+      "id": 31,
+      "source": 1,
+      "episode_id": 7,
+      "seed": 207,
+      "transitions": 99
+    },
+    {
+      "id": 32,
+      "source": 1,
+      "episode_id": 8,
+      "seed": 208,
+      "transitions": 98
+    },
+    {
+      "id": 33,
+      "source": 1,
+      "episode_id": 9,
+      "seed": 209,
+      "transitions": 98
+    },
+    {
+      "id": 34,
+      "source": 1,
+      "episode_id": 10,
+      "seed": 210,
+      "transitions": 98
+    },
+    {
+      "id": 35,
+      "source": 1,
+      "episode_id": 11,
+      "seed": 211,
+      "transitions": 98
+    },
+    {
+      "id": 36,
+      "source": 1,
+      "episode_id": 12,
+      "seed": 212,
+      "transitions": 98
+    },
+    {
+      "id": 37,
+      "source": 1,
+      "episode_id": 13,
+      "seed": 213,
+      "transitions": 98
+    },
+    {
+      "id": 38,
+      "source": 1,
+      "episode_id": 14,
+      "seed": 214,
+      "transitions": 98
+    },
+    {
+      "id": 39,
+      "source": 1,
+      "episode_id": 15,
+      "seed": 215,
+      "transitions": 101
+    },
+    {
+      "id": 40,
+      "source": 1,
+      "episode_id": 16,
+      "seed": 216,
+      "transitions": 98
+    },
+    {
+      "id": 41,
+      "source": 1,
+      "episode_id": 17,
+      "seed": 217,
+      "transitions": 99
+    },
+    {
+      "id": 42,
+      "source": 1,
+      "episode_id": 18,
+      "seed": 218,
+      "transitions": 99
+    },
+    {
+      "id": 43,
+      "source": 1,
+      "episode_id": 19,
+      "seed": 219,
+      "transitions": 99
+    },
+    {
+      "id": 44,
+      "source": 1,
+      "episode_id": 20,
+      "seed": 220,
+      "transitions": 99
+    },
+    {
+      "id": 45,
+      "source": 1,
+      "episode_id": 21,
+      "seed": 221,
+      "transitions": 99
+    },
+    {
+      "id": 46,
+      "source": 1,
+      "episode_id": 22,
+      "seed": 222,
+      "transitions": 99
+    },
+    {
+      "id": 47,
+      "source": 1,
+      "episode_id": 23,
+      "seed": 223,
+      "transitions": 98
+    },
+    {
+      "id": 48,
+      "source": 2,
+      "episode_id": 0,
+      "seed": 500,
+      "transitions": 98
+    },
+    {
+      "id": 49,
+      "source": 2,
+      "episode_id": 1,
+      "seed": 501,
+      "transitions": 98
+    },
+    {
+      "id": 50,
+      "source": 2,
+      "episode_id": 2,
+      "seed": 502,
+      "transitions": 99
+    },
+    {
+      "id": 51,
+      "source": 2,
+      "episode_id": 3,
+      "seed": 503,
+      "transitions": 99
+    },
+    {
+      "id": 52,
+      "source": 2,
+      "episode_id": 4,
+      "seed": 504,
+      "transitions": 98
+    },
+    {
+      "id": 53,
+      "source": 2,
+      "episode_id": 5,
+      "seed": 505,
+      "transitions": 98
+    },
+    {
+      "id": 54,
+      "source": 2,
+      "episode_id": 6,
+      "seed": 506,
+      "transitions": 98
+    },
+    {
+      "id": 55,
+      "source": 2,
+      "episode_id": 7,
+      "seed": 507,
+      "transitions": 98
+    },
+    {
+      "id": 56,
+      "source": 2,
+      "episode_id": 8,
+      "seed": 508,
+      "transitions": 99
+    },
+    {
+      "id": 57,
+      "source": 2,
+      "episode_id": 9,
+      "seed": 509,
+      "transitions": 98
+    },
+    {
+      "id": 58,
+      "source": 2,
+      "episode_id": 10,
+      "seed": 510,
+      "transitions": 98
+    },
+    {
+      "id": 59,
+      "source": 2,
+      "episode_id": 11,
+      "seed": 511,
+      "transitions": 98
+    },
+    {
+      "id": 60,
+      "source": 3,
+      "episode_id": 0,
+      "seed": 300,
+      "transitions": 150
+    },
+    {
+      "id": 61,
+      "source": 3,
+      "episode_id": 1,
+      "seed": 301,
+      "transitions": 136
+    },
+    {
+      "id": 62,
+      "source": 3,
+      "episode_id": 2,
+      "seed": 302,
+      "transitions": 138
+    },
+    {
+      "id": 63,
+      "source": 3,
+      "episode_id": 3,
+      "seed": 303,
+      "transitions": 145
+    },
+    {
+      "id": 64,
+      "source": 3,
+      "episode_id": 4,
+      "seed": 304,
+      "transitions": 149
+    },
+    {
+      "id": 65,
+      "source": 3,
+      "episode_id": 5,
+      "seed": 305,
+      "transitions": 138
+    },
+    {
+      "id": 66,
+      "source": 3,
+      "episode_id": 6,
+      "seed": 306,
+      "transitions": 131
+    },
+    {
+      "id": 67,
+      "source": 3,
+      "episode_id": 7,
+      "seed": 307,
+      "transitions": 138
+    },
+    {
+      "id": 68,
+      "source": 3,
+      "episode_id": 8,
+      "seed": 308,
+      "transitions": 139
+    },
+    {
+      "id": 69,
+      "source": 3,
+      "episode_id": 9,
+      "seed": 309,
+      "transitions": 143
+    },
+    {
+      "id": 70,
+      "source": 3,
+      "episode_id": 10,
+      "seed": 310,
+      "transitions": 136
+    },
+    {
+      "id": 71,
+      "source": 3,
+      "episode_id": 11,
+      "seed": 311,
+      "transitions": 140
+    },
+    {
+      "id": 72,
+      "source": 4,
+      "episode_id": 0,
+      "seed": 600,
+      "transitions": 300
+    },
+    {
+      "id": 73,
+      "source": 4,
+      "episode_id": 1,
+      "seed": 601,
+      "transitions": 300
+    },
+    {
+      "id": 74,
+      "source": 4,
+      "episode_id": 2,
+      "seed": 602,
+      "transitions": 221
+    },
+    {
+      "id": 75,
+      "source": 4,
+      "episode_id": 3,
+      "seed": 603,
+      "transitions": 91
+    },
+    {
+      "id": 76,
+      "source": 4,
+      "episode_id": 4,
+      "seed": 604,
+      "transitions": 240
+    },
+    {
+      "id": 77,
+      "source": 4,
+      "episode_id": 5,
+      "seed": 605,
+      "transitions": 300
+    },
+    {
+      "id": 78,
+      "source": 4,
+      "episode_id": 6,
+      "seed": 606,
+      "transitions": 120
+    },
+    {
+      "id": 79,
+      "source": 4,
+      "episode_id": 7,
+      "seed": 607,
+      "transitions": 145
+    },
+    {
+      "id": 80,
+      "source": 4,
+      "episode_id": 8,
+      "seed": 608,
+      "transitions": 300
+    },
+    {
+      "id": 81,
+      "source": 4,
+      "episode_id": 9,
+      "seed": 609,
+      "transitions": 300
+    },
+    {
+      "id": 82,
+      "source": 4,
+      "episode_id": 10,
+      "seed": 610,
+      "transitions": 300
+    },
+    {
+      "id": 83,
+      "source": 4,
+      "episode_id": 11,
+      "seed": 611,
+      "transitions": 169
+    },
+    {
+      "id": 84,
+      "source": 5,
+      "episode_id": 0,
+      "seed": 400,
+      "transitions": 300
+    },
+    {
+      "id": 85,
+      "source": 5,
+      "episode_id": 1,
+      "seed": 401,
+      "transitions": 300
+    },
+    {
+      "id": 86,
+      "source": 5,
+      "episode_id": 2,
+      "seed": 402,
+      "transitions": 300
+    },
+    {
+      "id": 87,
+      "source": 5,
+      "episode_id": 3,
+      "seed": 403,
+      "transitions": 300
+    },
+    {
+      "id": 88,
+      "source": 5,
+      "episode_id": 4,
+      "seed": 404,
+      "transitions": 300
+    },
+    {
+      "id": 89,
+      "source": 5,
+      "episode_id": 5,
+      "seed": 405,
+      "transitions": 300
+    },
+    {
+      "id": 90,
+      "source": 5,
+      "episode_id": 6,
+      "seed": 406,
+      "transitions": 300
+    },
+    {
+      "id": 91,
+      "source": 5,
+      "episode_id": 7,
+      "seed": 407,
+      "transitions": 300
+    },
+    {
+      "id": 92,
+      "source": 5,
+      "episode_id": 8,
+      "seed": 408,
+      "transitions": 300
+    },
+    {
+      "id": 93,
+      "source": 5,
+      "episode_id": 9,
+      "seed": 409,
+      "transitions": 300
+    },
+    {
+      "id": 94,
+      "source": 5,
+      "episode_id": 10,
+      "seed": 410,
+      "transitions": 300
+    },
+    {
+      "id": 95,
+      "source": 5,
+      "episode_id": 11,
+      "seed": 411,
+      "transitions": 300
+    }
+  ],
+  "training_episodes": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    22,
+    23,
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    38,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    52,
+    53,
+    54,
+    55,
+    56,
+    58,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92
+  ],
+  "validation_episodes": [
+    2,
+    4,
+    18,
+    21,
+    24,
+    25,
+    27,
+    33,
+    39,
+    40,
+    50,
+    51,
+    57,
+    59,
+    75,
+    76,
+    93,
+    94,
+    95
+  ],
+  "scope": "Development split by episode and seed; not a held-out physics/layout test."
+}
